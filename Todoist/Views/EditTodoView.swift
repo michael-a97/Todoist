@@ -1,0 +1,71 @@
+//
+//  EditTodoView.swift
+//  Todoist
+//
+//  Created by Michael Asnake on 05/09/2025.
+//
+
+import Foundation
+import SwiftUI
+
+struct EditTodo : View{
+    var todo : Todo
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) var dismiss
+    @State private var name = ""
+    @State private var note = ""
+    @State private var priority: Priority = Priority.low
+    
+    var body: some View {
+        NavigationStack{
+            Form{
+                TextField("Todo", text: $name)
+                ZStack(alignment: .leading){
+                    if note.isEmpty{
+                        Text("Note(optional)")
+                            .foregroundColor(Color(.systemGray3))
+                    }
+                    TextEditor(text: $note)
+                        .frame(maxWidth:.infinity)
+                        .lineLimit(2)
+                        .onChange(of: note){oldValue, newValue in
+                            if newValue.count > 125 {
+                                note = String(newValue.prefix(100))
+                            }
+                        }
+                    
+                }
+                Picker("Priority",selection: $priority){
+                    Text(Priority.low.desc).tag(Priority.low)
+                    Text(Priority.medium.desc).tag(Priority.medium)
+                    Text(Priority.high.desc).tag(Priority.high)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.top, 8)
+                .disabled( name.isEmpty)
+            }
+            .navigationTitle("Edit Todo")
+            .navigationBarTitleDisplayMode(.inline)
+            
+        }
+        .toolbar{
+            Button("Save"){
+                todo.name = name
+                todo.note = note
+                todo.priority = priority
+                
+                dismiss()
+            }
+        }
+        .onAppear{
+            name = todo.name
+            note = todo.note ?? ""
+            priority = todo.priority
+        }
+    }
+}
+
+
+//#Preview {
+//    EditTodo()
+//}
